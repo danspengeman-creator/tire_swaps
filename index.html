@@ -315,56 +315,48 @@
       </div>
       <div class="mounted-icon">
         <div class="tire-wrap">
-          <!-- Wheel graphic. Paint order, back to front:
-               tire and rim barrel, brake rotor, acid green caliper (all static),
-               then the spinning spokes on top. The spaces between spokes are
-               transparent, so the caliper shows through as the rim turns. -->
+          <!-- Wheel graphic. Back to front: static dark window and acid green
+               caliper, then the spinning rim. The rim's inner window is open,
+               so the caliper shows between the spokes as they turn. -->
           <svg class="tire-spinner" viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="rotorGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="45%" stop-color="#5c5c5c"/>
-                <stop offset="100%" stop-color="#8d8d8d"/>
-              </radialGradient>
               <linearGradient id="caliperGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%"  stop-color="#e6ff4d"/>
                 <stop offset="45%" stop-color="#c6ff00"/>
                 <stop offset="100%" stop-color="#86b800"/>
               </linearGradient>
-              <linearGradient id="spokeGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%"  stop-color="#0d0d0d"/>
-                <stop offset="50%" stop-color="#3a3a3a"/>
-                <stop offset="100%" stop-color="#0d0d0d"/>
-              </linearGradient>
             </defs>
+            <!-- ① Static: window background and caliper -->
+            <circle cx="40" cy="40" r="17" fill="#02193f"/>
+            <path d="M 50.22 26.92 A 16.6 16.6 0 0 1 50.22 53.08 L 44.93 46.30 A 8 8 0 0 0 44.93 33.70 Z" fill="url(#caliperGrad)" stroke="#6f9a00" stroke-width="0.5"/>
+            <path d="M 49.51 31.44 A 12.8 12.8 0 0 1 49.51 48.56 L 48.62 47.76 A 11.6 11.6 0 0 0 48.62 32.24 Z" fill="#7fae00" opacity="0.8"/>
+            <circle cx="51.18" cy="30.62" r="0.8" fill="#e9ffb0"/>
+            <circle cx="51.18" cy="49.38" r="0.8" fill="#e9ffb0"/>
 
-            <!-- Static: tire, rim barrel, rotor -->
-            <circle cx="40" cy="40" r="38" fill="#111"/>
-            <circle cx="40" cy="40" r="27" fill="#161616"/>
-            <circle cx="40" cy="40" r="22" fill="url(#rotorGrad)"/>
-            <circle cx="40" cy="40" r="9"  fill="#3c3c3c"/>
-
-            <!-- Static: acid green caliper gripping the rotor on the right -->
-            <path d="M 56.39 21.79 A 24.5 24.5 0 0 1 56.39 58.21 L 49.70 50.78 A 14.5 14.5 0 0 0 49.70 29.22 Z" fill="url(#caliperGrad)" stroke="#6f9a00" stroke-width="0.6"/>
-            <path d="M 55.47 27.02 A 20.2 20.2 0 0 1 55.47 52.98 L 54.25 51.96 A 18.6 18.6 0 0 0 54.25 28.04 Z" fill="#7fae00" opacity="0.8"/>
-            <circle cx="57.57" cy="26.27" r="0.9" fill="#e9ffb0"/>
-            <circle cx="57.57" cy="53.73" r="0.9" fill="#e9ffb0"/>
-
-            <!-- Spinning: rim lip, spokes, hub -->
+            <!-- ② Rotating group wraps the rim/tire so only this part spins -->
             <g class="rim-spin">
-              <circle cx="40" cy="40" r="26" fill="none" stroke="#2b2b2b" stroke-width="2.4"/>
-              <circle cx="40" cy="40" r="27.3" fill="none" stroke="#555" stroke-width="0.6"/>
-              <path d="M 38.55 34.18 L 37.11 14.66 L 42.89 14.66 L 41.45 34.18 Z" fill="url(#spokeGrad)" stroke="#4a4a4a" stroke-width="0.5"/>
-              <path d="M 45.09 36.82 L 63.20 29.43 L 64.99 34.92 L 45.99 39.58 Z" fill="url(#spokeGrad)" stroke="#4a4a4a" stroke-width="0.5"/>
-              <path d="M 44.60 43.86 L 57.23 58.80 L 52.56 62.19 L 42.25 45.56 Z" fill="url(#spokeGrad)" stroke="#4a4a4a" stroke-width="0.5"/>
-              <path d="M 37.75 45.56 L 27.44 62.19 L 22.77 58.80 L 35.40 43.86 Z" fill="url(#spokeGrad)" stroke="#4a4a4a" stroke-width="0.5"/>
-              <path d="M 34.01 39.58 L 15.01 34.92 L 16.80 29.43 L 34.91 36.82 Z" fill="url(#spokeGrad)" stroke="#4a4a4a" stroke-width="0.5"/>
-              <circle cx="40" cy="40" r="6" fill="#1c1c1c" stroke="#4a4a4a" stroke-width="0.6"/>
-              <circle cx="40.00" cy="36.40" r="0.8" fill="#888"/>
-              <circle cx="43.42" cy="38.89" r="0.8" fill="#888"/>
-              <circle cx="42.12" cy="42.91" r="0.8" fill="#888"/>
-              <circle cx="37.88" cy="42.91" r="0.8" fill="#888"/>
-              <circle cx="36.58" cy="38.89" r="0.8" fill="#888"/>
-              <circle cx="40" cy="40" r="1.6" fill="#c6ff00"/>
+              <!-- Outer black tire sidewall -->
+              <circle cx="40" cy="40" r="32.5" fill="none" stroke="#111" stroke-width="11"/>
+              <!-- Gap between tire and rim — filled with card bg to mask caliper outside rim -->
+              <circle cx="40" cy="40" r="26.5" fill="none" stroke="#02193f" stroke-width="1"/>
+              <!-- Dark gray rim face -->
+              <circle cx="40" cy="40" r="21.5" fill="none" stroke="#3a3a3a" stroke-width="9"/>
+              <!-- Rim inner window — card bg color so caliper shows through spoke gaps -->
+              <!-- (open: caliper shows through here) -->
+              <!-- Spokes -->
+              <line x1="40" y1="34" x2="40" y2="21" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="40" y1="46" x2="40" y2="59" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="34" y1="40" x2="21" y2="40" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="46" y1="40" x2="59" y2="40" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="35.5" y1="35.5" x2="26" y2="26" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="44.5" y1="44.5" x2="54" y2="54" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="44.5" y1="35.5" x2="54" y2="26" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="35.5" y1="44.5" x2="26" y2="54" stroke="#606060" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Hub -->
+              <circle cx="40" cy="40" r="5.5" fill="#555"/>
+              <circle cx="40" cy="40" r="2.5" fill="#333"/>
+              <!-- Rim edge -->
+              <circle cx="40" cy="40" r="26" fill="none" stroke="#505050" stroke-width="1"/>
             </g>
           </svg>
         </div>
