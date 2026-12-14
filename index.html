@@ -462,7 +462,56 @@ async function fetchSheetData() {
   const url = SHEET_CSV_URL + "&t=" + Date.now();
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Sheet fetch failed (HTTP ${res.status})`);
-  appData = parseCSV(await res.text());
+  appData = applyPendingWrites(parseCSV(await res.text()));
+}
+
+// ─── Pending writes ───────────────────────────────────────
+// Google's "Publish to web" CSV is cached and can lag a few minutes
+// behind the sheet. Remember recent adds/deletes locally and overlay
+// them on the CSV until it catches up, so the dashboard is right
+// immediately after saving.
+const PENDING_KEY    = "wrxPendingWrites";
+const PENDING_MAX_MS = 30 * 60 * 1000;
+
+function loadPending() {
+  try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; }
+  catch { return []; }
+}
+function savePending(list) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch {}
+}
+function addPending(op, swap) {
+  const list = loadPending();
+  list.push({ op, date: swap.date, odometer: swap.odometer, setId: swap.setId, notes: swap.notes || "", ts: Date.now() });
+  savePending(list);
+}
+function sameSwap(a, b) {
+  return a.odometer === b.odometer && a.setId === b.setId && a.date === b.date;
+}
+function currentSetOf(swaps) {
+  const sorted = [...swaps].sort((a, b) => b.odometer - a.odometer);
+  return sorted.length > 0 ? sorted[0].setId : null;
+}
+function applyPendingWrites(data) {
+  let swaps = [...data.swaps];
+  const keep = [];
+  loadPending().forEach(p => {
+    if (Date.now() - p.ts > PENDING_MAX_MS) return;          // expired
+    const present = swaps.some(s => sameSwap(s, p));
+    if (p.op === "add" && !present) {
+      swaps.push({ date: p.date, setId: p.setId, odometer: p.odometer, notes: p.notes });
+      keep.push(p);
+    } else if (p.op === "delete" && present) {
+      swaps = swaps.filter(s => !sameSwap(s, p));
+      keep.push(p);
+    }
+    // otherwise the sheet already reflects it, so drop it
+  });
+  savePending(keep);
+  swaps = swaps
+    .sort((a, b) => a.odometer - b.odometer)
+    .map((s, i) => ({ ...s, id: i + 1 }));
+  return { swaps, currentSet: currentSetOf(swaps) };
 }
 
 // ─── Write via Apps Script (GET to avoid CORS) ───────────
@@ -674,6 +723,7 @@ async function saveSwap() {
 
   try {
     await postToScript({ action: "addSwap", date, odometer: odo, tireSet: selectedSetId, notes });
+    addPending("add", { date, odometer: odo, setId: selectedSetId, notes });
     await fetchSheetData();
     showStatus("SAVED ✓", "ok");
     showView("dashboard");
@@ -740,6 +790,7 @@ async function confirmDelete(id) {
   showStatus("Deleting...", "ok", 0);
   try {
     await postToScript({ action: "deleteSwap", date: swap.date, odometer: swap.odometer, tireSet: swap.setId });
+    addPending("delete", swap);
     await fetchSheetData();
     showStatus("Deleted ✓", "ok");
     pendingDelete = null;
